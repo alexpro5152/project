@@ -74,6 +74,10 @@ p{margin:0 0 8px}
 .pair canvas{position:absolute;inset:0;width:100%;height:100%}
 .pair figcaption{font-weight:800;font-size:15px;line-height:1.3}
 .pair figcaption small{display:block;font-weight:600;color:var(--muted)}
+.memo{background:var(--card);border:2px solid var(--edge);border-radius:16px;padding:12px 14px;font-weight:700;margin:6px 0 10px;font-size:18px;line-height:1.4}
+.memo small{display:block;font-size:14px;font-weight:800;color:var(--muted)}
+.tag.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt .tag{margin-top:6px}
 .tag{display:inline-block;font-weight:800;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--card);border:1px solid var(--edge);color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:2px solid var(--edge);background:var(--bg);border-radius:999px;padding:8px 14px;font-weight:800;min-height:44px}
@@ -105,7 +109,7 @@ p{margin:0 0 8px}
 .count{display:flex;gap:8px;flex-wrap:wrap}
 .count button{width:52px;height:52px;border-radius:14px;border:2px solid var(--edge);background:var(--card);font-weight:800;font-size:20px}
 .count button.on{background:var(--pri);border-color:var(--pri);color:#fff}
-.toast{position:fixed;left:50%;top:max(70px,calc(env(safe-area-inset-top,0px) + 70px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:800;z-index:6;animation:up .25s ease-out;white-space:nowrap}
+.toast{position:fixed;left:50%;top:max(70px,calc(env(safe-area-inset-top,0px) + 70px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:800;z-index:6;animation:up .25s ease-out;width:max-content;max-width:calc(100% - 32px);text-align:center;line-height:1.35}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:4;width:100%;height:100%}
 @media (prefers-reduced-motion:reduce){.screen,.sheet .in,.toast{animation:none}}
 @media (max-height:640px){.fig{flex-basis:200px;min-height:170px}h1{font-size:27px}}
@@ -279,24 +283,24 @@ const SAY={U:'Keera pealmist kihti vasakule',"U'":'Keera pealmist kihti paremale
   L:'Keera vasakut külge alla',"L'":'Keera vasakut külge üles',F:'Keera esikülge päripäeva',"F'":'Keera esikülge vastupäeva',F2:'Keera esikülge kaks korda'};
 // Step 1 cases. The start is built from a solved cube with `setup`; `mark` is the piece to watch (its solved place).
 const CASES={
-  A:{title:'Valge vaatab üles',setup:"F2 U'",mark:'0,-1,1',view:'above',end:'below',kind:'place',
+  A:{title:'Valge vaatab üles',setup:"F2 U'",mark:'0,-1,1',view:'above',end:'below',kind:'place',memo:'Teine värv oma keskosa kohale, siis see külg kaks korda.',
     intro:'See on kõige lihtsam juhtum. Vaata serva <b>teist värvi</b>, mitte valget. See ütleb, kuhu serv käib.',
     moves:[{t:'U',say:'Keera pealmist kihti, kuni teine värv on sama värvi keskosa kohal',why:'Siin läheb roheline rohelise kohale. Sinu kuubikul võib selleks vaja minna 0 kuni 3 keeramist.'},
            {t:'F2',say:'Keera esikülge kaks korda',why:'Serv kukub alla oma kohale. Kui serv on mõnel teisel küljel, pööra enne kogu kuubikut nii, et see külg oleks sinu poole.'}]},
-  B:{title:'Valge vaatab külje poole',setup:"D' L' D F U'",mark:'0,-1,1',view:'above',end:'below',kind:'place',
+  B:{title:'Valge vaatab külje poole',setup:"D' L' D F U'",mark:'0,-1,1',view:'above',end:'below',kind:'place',memo:'Pealmine värv oma keskosa kohale. Siis: esikülg vastupäeva, alumine vasakule, vasak alla, alumine tagasi.',
     intro:'Valge kleebis vaatab külje poole, nii et serva teine värv on <b>üleval</b>. Seda juhtumit lahendad nelja pöördega.',
     moves:[{t:'U',say:'Keera pealmist kihti, kuni pealmine värv on sama mis selle all olev keskosa',why:'Siin läheb roheline rohelise keskosa kohale. Siis pööra kogu kuubikut nii, et see külg oleks sinu poole.'},
            {t:"F'",say:'Keera esikülge vastupäeva',why:'Serv liigub vasakule küljele.'},
            {t:"D'",say:'Keera alumist kihti vasakule',why:'Nii teed serva jaoks all koha valmis.'},
            {t:'L',say:'Keera vasakut külge alla',why:'Serv läheb alla oma kohale.'},
            {t:'D',say:'Keera alumist kihti paremale',why:'Alumine kiht tuleb tagasi ja serv on õiges kohas.'}]},
-  M:{title:'Serv on keskmises kihis',setup:'R',mark:'1,-1,0',view:'above',end:'above',kind:'up',
+  M:{title:'Serv on keskmises kihis',setup:'R',mark:'1,-1,0',view:'above',end:'above',kind:'up',memo:'Serv ette paremale. Parem üles, pealmine vasakule, parem tagasi alla.',
     intro:'Kõigepealt tood serva üles. Pealmisest kihist oskad seda juba alla panna.',
     hold:'Pööra kogu kuubikut nii, et see serv oleks <b>sinu ees paremal</b>. Valge keskosa jääb ikka alla!',
     moves:[{t:'R',say:'Keera paremat külge üles',why:'Serv läheb üles.'},
            {t:'U',say:'Keera pealmist kihti vasakule',why:'Viid serva kõrvale, et see tagasi alla ei läheks.'},
            {t:"R'",say:'Keera paremat külge alla',why:'Parem külg tuleb tagasi ja midagi, mis juba all oli, ei lähe katki.'}]},
-  D:{title:'Serv on all, aga valesti',setup:"D' L' D F'",mark:'0,-1,1',view:'below',end:'above',kind:'up',
+  D:{title:'Serv on all, aga valesti',setup:"D' L' D F'",mark:'0,-1,1',view:'below',end:'above',kind:'up',memo:'Serv ette alla. Esikülg kaks korda ja serv on üleval.',
     intro:'Serv on all, aga valet pidi või vales kohas. Tood selle lihtsalt üles ja paned siis uuesti.',
     hold:'Pööra kogu kuubikut nii, et see serv oleks <b>sinu ees all</b>.',
     moves:[{t:'F2',say:'Keera esikülge kaks korda',why:'Serv tuleb üles. Pealmisest kihist oskad seda juba õigesti alla panna.'}]}
@@ -306,7 +310,7 @@ const STEPS=['Tutvus kuubikuga','Valge rist','Valged nurgad','Keskmine kiht','Ko
 
 /* ===================== App state ===================== */
 const KEY='minu-esimene-kuubik';
-let S={intro:false,count:0,s1:false,slow:false};
+let S={intro:false,count:0,s1:false,slow:false,know:{},practice:false,hints:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{});}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 let hist=[],cur={id:'home'};
@@ -325,6 +329,12 @@ function mainView(root,o){
 function thumbs(root){ root.querySelectorAll('canvas.th-c').forEach(c=>new View(c,{interactive:false,zoom:1.12,setup:c.dataset.setup||'',view:c.dataset.view||'above',focus:c.dataset.focus||'cross',mark:c.dataset.mark||null})); }
 const th=(setup,view,mark,focus='cross')=>`<div class="th"><canvas class="th-c" aria-hidden="true" data-setup="${setup}" data-view="${view}" data-mark="${mark||''}" data-focus="${focus}"></canvas></div>`;
 const dots=(n,of=4)=>`<div class="dots" aria-label="${n} serva ${of}-st paigas">${Array.from({length:of},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`;
+const know=k=>(S.know[k]=S.know[k]||{done:0,solo:0});
+const tried=k=>know(k).done+know(k).solo>0;
+// first time: show it all; after that ask first (in practice go straight to trying alone)
+function pick(k){ if(!tried(k)) go('case',k); else if(S.practice) go('solo',k); else go('ask',k); }
+const badge=(...ks)=>ks.every(k=>know(k).solo>0)?'<span class="tag ok">Oskad ise</span>':ks.some(tried)?'<span class="tag">Tehtud</span>':'';
+const where1=()=>S.practice?'Samm 1 · Harjutus':S1;
 function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2200);}
 
 /* ===================== Screens ===================== */
@@ -339,12 +349,12 @@ SC.home=()=>{
     ${fig('').replace('class="fig"','class="fig sm"')}
     <div class="txt"><h1>Minu esimene kuubik</h1><p>Paned kuubiku kokku seitsme sammuga. Üks samm korraga, oma tempos. Midagi pähe õppima ei pea.</p></div>
     <ol class="steps">${STEPS.map((n,i)=>`<li class="${i<at?'done':i===at?'now':i>1?'lock':''}"><span class="st">${i<at?'✓':i}</span>${n}${i>1?'<span class="tag">Tulekul</span>':''}</li>`).join('')}</ol>
-    <div class="act">${at<2?`<button class="btn" id="go">${at===0?'Alusta':'Jätka: valge rist'}</button>`:`<p class="small">Valge rist on tehtud! Järgmised sammud tulevad selle prototüübi järgmistes versioonides.</p><button class="btn sec" id="again">Tee valge rist uuesti</button>`}
+    <div class="act">${at<2?`<button class="btn" id="go">${at===0?'Alusta':'Jätka: valge rist'}</button>`:`<p class="small">Valge rist on tehtud! Järgmised sammud tulevad selle prototüübi järgmistes versioonides.</p><button class="btn" id="again">Harjuta: tee rist ise</button>`}
     ${S.intro?'<button class="link" id="wipe">Alusta täitsa otsast</button>':''}</div></section>`,
   mount(r){ mainView(r,{spin:true,focus:'all',setup:''});
     $('#go',r)&&($('#go',r).onclick=()=>go(at===0?'i-hello':'s1-goal'));
-    $('#again',r)&&($('#again',r).onclick=()=>{S.count=0;save();go('s1-goal');});
-    $('#wipe',r)&&($('#wipe',r).onclick=()=>{S={intro:false,count:0,s1:false,slow:S.slow};save();home();}); }};
+    $('#again',r)&&($('#again',r).onclick=startPractice);
+    $('#wipe',r)&&($('#wipe',r).onclick=()=>{S={intro:false,count:0,s1:false,slow:S.slow,know:{},practice:false,hints:0};save();home();}); }};
 };
 
 SC['i-hello']=()=>({where:introBar('i-hello'),html:`<section class="screen">${fig('')}
@@ -402,41 +412,41 @@ SC['i-turn']=()=>({where:introBar('i-turn'),html:`<section class="screen">${fig(
       b.onclick=async()=>{if(busy)return;busy=true;v.goHome();v.arrow=b.dataset.t;await new Promise(z=>setTimeout(z,reduced?0:650));await v.animate(b.dataset.t);busy=false;};});
     $('#n',r).onclick=()=>{S.intro=true;save();go('s1-goal');};}});
 
-SC['s1-goal']=()=>({where:S1,help:true,html:`<section class="screen">${fig('Vaade altpoolt')}
+SC['s1-goal']=()=>({where:where1(),help:true,html:`<section class="screen">${fig('Vaade altpoolt')}
   <div class="txt"><h1>Samm 1: valge rist</h1><p>Eesmärk: kuubiku <b>all on valge pluss</b>. Ja iga valge serva teine värv on <b>sama mis külje keskosa</b>.</p></div>
   <div class="pair"><figure>${th('','below','')}<figcaption>Õige<small>värvid sobivad</small></figcaption></figure>
     <figure>${th("R2 U F2 U' R2",'below','')}<figcaption>Veel mitte<small>roheline on oranži juures</small></figcaption></figure></div>
   <div class="act"><button class="btn" id="n">Kuidas seda teha?</button></div></section>`,
   mount(r){mainView(r,{focus:'cross',view:'below'});thumbs(r);$('#n',r).onclick=()=>go('s1-how');}});
 
-SC['s1-how']=()=>({where:S1,help:true,html:`<section class="screen">${fig('')}
+SC['s1-how']=()=>({where:where1(),help:true,html:`<section class="screen">${fig('')}
   <div class="txt"><h1>Üks serv korraga</h1><p>Valgeid servi on neli. Paned need ükshaaval:</p>
   <ol class="recap"><li>Leia valge serv.</li><li>Vaata, kus see on. Äpp näitab, mida teha.</li><li>Kontrolli, kas see läks paika.</li></ol>
   <p style="margin-top:10px">Iga serva teed täpselt nii. Neli korda ja rist on valmis.</p></div>
   <div class="act"><button class="btn" id="n">Otsin esimese serva</button></div></section>`,
   mount(r){mainView(r,{focus:'cross',setup:"F2 U'",mark:'0,-1,1'});$('#n',r).onclick=()=>go('s1-find');}});
 
-SC['s1-find']=()=>({where:S1,help:true,html:`<section class="screen">
+SC['s1-find']=()=>({where:where1(),help:true,html:`<section class="screen">
   <div class="txt" style="margin-top:6px">${dots(S.count)}<h1 style="margin-top:12px">Leia valge serv, mis pole veel paigas</h1><p>See on tükk, millel on valge ja üks teine värv. Kus see on?</p></div>
   <div class="opts">
-    <button class="opt" data-g="s1-top">${th("F2 U'",'above','0,-1,1')}<div><b>Pealmises kihis</b><span>kollase ümber, üleval</span></div></button>
-    <button class="opt" data-g="M">${th('R','above','1,-1,0')}<div><b>Keskmises kihis</b><span>kahe külje vahel</span></div></button>
-    <button class="opt" data-g="D">${th("D' L' D F'",'below','0,-1,1')}<div><b>All, aga valesti</b><span>valet pidi või vale värvi juures</span></div></button>
+    <button class="opt" data-g="s1-top">${th("F2 U'",'above','0,-1,1')}<div><b>Pealmises kihis</b><span>kollase ümber, üleval</span>${badge('A','B')}</div></button>
+    <button class="opt" data-g="M">${th('R','above','1,-1,0')}<div><b>Keskmises kihis</b><span>kahe külje vahel</span>${badge('M')}</div></button>
+    <button class="opt" data-g="D">${th("D' L' D F'",'below','0,-1,1')}<div><b>All, aga valesti</b><span>valet pidi või vale värvi juures</span>${badge('D')}</div></button>
   </div>
   <div class="act"><button class="link" id="all">Kõik neli on juba all õigesti</button></div></section>`,
-  mount(r){thumbs(r); r.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const g=b.dataset.g; g==='s1-top'?go('s1-top'):go('case',g);});
+  mount(r){thumbs(r); r.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const g=b.dataset.g; g==='s1-top'?go('s1-top'):pick(g);});
     $('#all',r).onclick=()=>go('s1-final');}});
 
-SC['s1-top']=()=>({where:S1,help:true,html:`<section class="screen">
+SC['s1-top']=()=>({where:where1(),help:true,html:`<section class="screen">
   <div class="txt" style="margin-top:6px">${dots(S.count)}<h1 style="margin-top:12px">Kuhu vaatab valge kleebis?</h1><p>Vaata ainult seda üht serva.</p></div>
   <div class="opts">
-    <button class="opt" data-c="A">${th(CASES.A.setup,'above',CASES.A.mark)}<div><b>Üles</b><span>valge on kuubiku pealmisel küljel</span></div></button>
-    <button class="opt" data-c="B">${th(CASES.B.setup,'above',CASES.B.mark)}<div><b>Külje poole</b><span>valge on küljel, teine värv üleval</span></div></button>
+    <button class="opt" data-c="A">${th(CASES.A.setup,'above',CASES.A.mark)}<div><b>Üles</b><span>valge on kuubiku pealmisel küljel</span>${badge('A')}</div></button>
+    <button class="opt" data-c="B">${th(CASES.B.setup,'above',CASES.B.mark)}<div><b>Külje poole</b><span>valge on küljel, teine värv üleval</span>${badge('B')}</div></button>
   </div><div class="act"></div></section>`,
-  mount(r){thumbs(r); r.querySelectorAll('.opt').forEach(b=>b.onclick=()=>go('case',b.dataset.c));}});
+  mount(r){thumbs(r); r.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(b.dataset.c));}});
 
 SC.case=(k)=>{const C=CASES[k];
-  return {where:S1,help:true,html:`<section class="screen">${fig('')}<div class="txt" id="t"></div><div class="act" id="a"></div></section>`,
+  return {where:where1(),help:true,html:`<section class="screen">${fig('')}<div class="txt" id="t"></div><div class="act" id="a"></div></section>`,
   mount(r){
     const v=mainView(r,{focus:'cross',setup:C.setup,mark:C.mark,view:C.view}); v.slow=S.slow;
     const T=$('#t',r),A=$('#a',r); let i=0,busy=false,phase=C.hold?'hold':'play';
@@ -456,36 +466,77 @@ SC.case=(k)=>{const C=CASES[k];
       v.arrow=null;
       T.innerHTML=`<h2>Kas tegid kaasa?</h2><p>Kui ei, tee need pöörded nüüd oma kuubikuga:</p><ol class="recap">${C.moves.map(m=>`<li>${m.t==='U'&&C.kind==='place'?'Keera pealmist kihti, kuni värv sobib':m.say}</li>`).join('')}</ol>`;
       A.innerHTML=`<button class="btn" id="did">Tegin ära</button><button class="btn sec" id="again">Näita uuesti</button>`;
-      $('#did',A).onclick=()=>go('check',k); $('#again',A).onclick=()=>{i=0;phase=C.hold?'hold':'play';v.reset();show();};
+      $('#did',A).onclick=()=>go('check',{k}); $('#again',A).onclick=()=>{i=0;phase=C.hold?'hold':'play';v.reset();show();};
     };
     show();}};
 };
 
-SC.check=(k)=>{const C=CASES[k],place=C.kind==='place',end=C.setup+' '+C.moves.map(m=>m.t).join(' ');
-  return {where:S1,help:true,html:`<section class="screen">${fig(place?'Vaade altpoolt':'')}
+SC.check=(a)=>{const k=a.k,C=CASES[k],place=C.kind==='place',end=C.setup+' '+C.moves.map(m=>m.t).join(' ');
+  return {where:where1(),help:true,html:`<section class="screen">${fig(place?'Vaade altpoolt':'')}
   <div class="txt"><h1>${place?'Kas serv läks paika?':'Kas serv on nüüd üleval?'}</h1><p>${place?'Serv peab olema all, valge alla poole, ja selle teine värv sama mis külje keskosa.':'Serv peab olema pealmises kihis, kollase keskosa kõrval.'}</p></div>
   <div class="act"><div class="row"><button class="btn sec" id="no">Ei</button><button class="btn ok" id="yes">Jah</button></div></div></section>`,
   mount(r){mainView(r,{focus:'cross',setup:end,mark:C.mark,view:C.end});
-    $('#yes',r).onclick=()=>{ if(!place){go('s1-top');return;}
-      S.count=Math.min(4,S.count+1);save(); hist=hist.filter(h=>h.id==='home');
-      if(S.count>=4) go('s1-final'); else {go('s1-find');toast(S.count===3?'Super! Veel üks serv.':`Super! Veel ${4-S.count} serva.`);} };
+    $('#yes',r).onclick=()=>{ const n=know(k),first=!a.solo&&!tried(k);
+      if(a.solo){n.solo++;S.hints+=a.hints;} else n.done++;
+      if(place){S.count=Math.min(4,S.count+1);hist=hist.filter(h=>h.id==='home');}
+      save();
+      if(first){go('learned',k);return;}
+      const praise=a.solo?(a.hints?'Hästi! Järgmine kord proovi vähemate vihjetega.':'Tegid täitsa ise!'):'Super!';
+      afterYes(k,praise); };
     $('#no',r).onclick=()=>go('retry',k);}};
 };
 
-SC.retry=(k)=>({where:S1,help:true,html:`<section class="screen">${fig('')}
+// where to go after a case worked; place cases count one more edge
+function afterYes(k,praise){
+  if(CASES[k].kind!=='place'){go('s1-top');if(praise)toast(praise);return;}
+  if(S.count>=4){go('s1-final');return;}
+  go('s1-find'); toast(`${praise} ${S.count===3?'Veel üks serv.':`Veel ${4-S.count} serva.`}`);
+}
+SC.learned=(k)=>{const C=CASES[k];return {where:where1(),help:true,html:`<section class="screen">${fig('')}
+  <div class="txt"><h1>Uus nipp selge!</h1><p>Jäta see üks lause meelde:</p><div class="memo"><small>${C.title}</small>${C.memo}</div>
+  <p class="small">Järgmine kord, kui see juhtum tuleb, küsin enne: kas oskad seda juba ise?</p></div>
+  <div class="act"><button class="btn" id="n">Edasi</button></div></section>`,
+  mount(r){mainView(r,{focus:'cross',setup:C.setup+' '+C.moves.map(m=>m.t).join(' '),mark:C.mark,view:C.end});
+    $('#n',r).onclick=()=>afterYes(k,'Super!');}};};
+
+SC.ask=(k)=>{const C=CASES[k];return {where:where1(),help:true,html:`<section class="screen">${fig('')}
+  <div class="txt"><h1>Oskad seda juba ise?</h1><p><b>${C.title}.</b> Seda juhtumit oled juba teinud. Proovi enne ise, siis jääb see paremini meelde.</p></div>
+  <div class="act"><button class="btn" id="self">Proovin ise</button><button class="btn sec" id="show">Näita veel kord</button></div></section>`,
+  mount(r){mainView(r,{focus:'cross',setup:C.setup,mark:C.mark,view:C.view});
+    $('#self',r).onclick=()=>go('solo',k); $('#show',r).onclick=()=>go('case',k);}};};
+
+// trying alone: no animation; hints come one at a time (the memo first, then one turn per tap)
+SC.solo=(k)=>{const C=CASES[k];return {where:where1(),help:true,html:`<section class="screen">${fig('')}<div class="txt" id="t"></div><div class="act" id="a"></div></section>`,
+  mount(r){const v=mainView(r,{focus:'cross',setup:C.setup,mark:C.mark,view:C.view}); v.slow=S.slow;
+    const T=$('#t',r),A=$('#a',r),max=C.moves.length+1; let h=0,ap=0,busy=false;
+    const show=()=>{
+      T.innerHTML=`<h2>Sinu kord!</h2><p><b>${C.title}.</b> ${C.hold?C.hold.replace(/<[^>]+>/g,'')+' ':''}Tee see oma kuubikuga ise. Kui jääd kinni, võta vihje.</p>
+        ${h>0?`<div class="memo"><small>Meelespea</small>${C.memo}</div>`:''}
+        ${h>1?`<ol class="recap">${C.moves.slice(0,h-1).map(m=>`<li>${m.say}</li>`).join('')}</ol>`:''}`;
+      A.innerHTML=`<button class="btn" id="did">Tegin ära</button><div class="row"><button class="btn sec" id="hint"${h>=max?' disabled':''}>${h===0?'Vihje':h>=max?'Rohkem vihjeid pole':'Järgmine pööre'}</button></div>
+        <button class="link" id="all">Näita kõike algusest</button>`;
+      $('#did',A).onclick=()=>go('check',{k,solo:true,hints:h});
+      $('#all',A).onclick=()=>go('case',k);
+      $('#hint',A).onclick=async()=>{ if(busy||h>=max) return; busy=true; h++;
+        if(h>=2){ const j=h-2; v.goHome(); while(ap<j){ v.arrow=null; await v.animate(C.moves[ap].t); ap++; } v.arrow=C.moves[j].t; }
+        busy=false; show(); };
+    };
+    show();}};};
+
+SC.retry=(k)=>({where:where1(),help:true,html:`<section class="screen">${fig('')}
   <div class="txt"><h1>Pole hullu!</h1><p>See juhtub kõigiga. Ükski pööre ei läinud raisku. Serv on lihtsalt kuskil mujal.</p><p>Leia see üles ja vali uuesti, kus see on.</p></div>
   <div class="act"><button class="btn" id="n">Vali uuesti</button><button class="btn sec" id="w">Vaata sama juhtumit uuesti</button></div></section>`,
   mount(r){mainView(r,{focus:'cross',setup:CASES[k].setup,mark:CASES[k].mark,view:CASES[k].view});
     $('#n',r).onclick=()=>{hist=hist.filter(h=>h.id==='home');go('s1-find');}; $('#w',r).onclick=()=>go('case',k);}});
 
-SC['s1-final']=()=>({where:S1,help:true,html:`<section class="screen">${fig('Vaade altpoolt')}
+SC['s1-final']=()=>({where:where1(),help:true,html:`<section class="screen">${fig('Vaade altpoolt')}
   <div class="txt"><h1>Kontrolli risti</h1><p>Kalluta kuubikut ja vaata alt. Kas näeb välja nii: valge pluss ja iga serva teine värv sobib külje keskosaga?</p></div>
   <div class="act"><button class="btn ok" id="yes">Jah, täpselt nii!</button><button class="btn sec" id="no">Ei, midagi on valesti</button></div></section>`,
   mount(r){mainView(r,{focus:'cross',view:'below'});
     $('#yes',r).onclick=()=>{S.count=4;S.s1=true;save();hist=[{id:'home'}];go('s1-yay',null,false);};
     $('#no',r).onclick=()=>go('s1-fix');}});
 
-SC['s1-fix']=()=>({where:S1,help:true,html:`<section class="screen">
+SC['s1-fix']=()=>({where:where1(),help:true,html:`<section class="screen">
   <div class="txt" style="margin-top:6px"><h1>Mis on valesti?</h1><p>Vali see, mis sinu kuubikul on.</p></div>
   <div class="opts">
     <button class="opt" data-g="find">${th("F2 U'",'below','0,-1,1')}<div><b>Üks valge serv puudub</b><span>see on veel üleval või keskel</span></div></button>
@@ -493,12 +544,23 @@ SC['s1-fix']=()=>({where:S1,help:true,html:`<section class="screen">
     <button class="opt" data-g="D">${th("R2 U F2 U' R2",'below','1,-1,0')}<div><b>Värv ei sobi keskosaga</b><span>serv on vales kohas</span></div></button>
   </div><div class="act"><p class="small">Ära muretse: iga viga parandad samamoodi nagu varem. Too serv üles ja pane uuesti.</p></div></section>`,
   mount(r){thumbs(r); S.count=Math.min(S.count,3); save();
-    r.querySelectorAll('.opt').forEach(b=>b.onclick=()=>b.dataset.g==='find'?go('s1-find'):go('case','D'));}});
+    r.querySelectorAll('.opt').forEach(b=>b.onclick=()=>b.dataset.g==='find'?go('s1-find'):pick('D'));}});
 
-SC['s1-yay']=()=>({where:S1,noBack:true,html:`<section class="screen">${fig('')}
-  <div class="txt"><h1>Valge rist on valmis!</h1><p>See oli kuubiku kõige keerulisem osa, sest siin tuli ise mõelda. Sa said hakkama.</p><p class="small">Samm 1 / 7 tehtud. Järgmisena paned valged nurgad.</p></div>
-  <div class="act"><button class="btn" id="n">Avalehele</button></div></section>`,
-  mount(r){mainView(r,{focus:'cross',view:'below',spin:true}); confetti(); $('#n',r).onclick=home;}});
+SC['s1-yay']=()=>{const pr=S.practice,hn=S.hints;
+  return {where:where1(),noBack:true,html:`<section class="screen">${fig('')}
+  <div class="txt">${pr?`<h1>Tegid valge risti ise!</h1><p>${hn===0?'Ühtegi vihjet ei läinud vaja. Sa oskad seda nüüd päriselt.':hn<=3?`Vihjeid kulus ainult ${hn}. Veel üks kord ja oskad täitsa ise.`:`Vihjeid kulus ${hn}. Iga korraga läheb vähem, proovi veel.`}</p>`
+    :`<h1>Valge rist on valmis!</h1><p>See oli kuubiku kõige keerulisem osa, sest siin tuli ise mõelda. Sa said hakkama.</p>`}
+  <p class="small">${pr?'Kui teed risti ilma vihjeteta, oled valmis sammuks 2.':'Kas oskad seda ka ilma äpita? Harjutuskorral segad kuubiku ja teed risti ise. Vihjed on olemas, kui vaja.'}</p></div>
+  <div class="act"><button class="btn" id="p">${pr?'Harjuta veel kord':'Proovin ise uuesti'}</button><button class="btn sec" id="n">Avalehele</button></div></section>`,
+  mount(r){mainView(r,{focus:'cross',view:'below',spin:true}); confetti(); S.practice=false; save();
+    $('#n',r).onclick=home; $('#p',r).onclick=startPractice;}};};
+function startPractice(){S.practice=true;S.count=0;S.hints=0;save();hist=[{id:'home'}];go('s1-mix',null,false);}
+SC['s1-mix']=()=>({where:'Samm 1 · Harjutus',html:`<section class="screen">${fig('')}
+  <div class="txt"><h1>Sega kuubik ära</h1><p>Keera kuubikut umbes 15 korda, kuidas tahad. Siis tee valge rist uuesti.</p><p>Seekord proovid <b>kohe ise</b>. Vihje on alati ühe nupu kaugusel.</p></div>
+  <div class="act"><button class="btn" id="n">Kuubik on segi</button></div></section>`,
+  mount(r){const v=mainView(r,{focus:'all'}); const ms=seq("R U F' L D2 B' U' R2 F L' D B2 U R'");let i=0;
+    const step=async()=>{ if(!v.c.isConnected||i>=ms.length) return; await v.animate(ms[i++]); setTimeout(step,reduced?600:80); }; setTimeout(step,400);
+    $('#n',r).onclick=()=>go('s1-find');}});
 
 /* ===================== Help sheet ===================== */
 const sheet=$('#sheet'),sin=$('#sheetIn');
