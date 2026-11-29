@@ -296,13 +296,12 @@ const CASES={
     intro:'See on kõige lihtsam juhtum. Vaata serva <b>teist värvi</b>, mitte valget. See ütleb, kuhu serv käib.',
     moves:[{t:'U',say:'Keera pealmist kihti, kuni teine värv on sama värvi keskosa kohal',why:'Siin läheb roheline rohelise kohale. Sinu kuubikul võib selleks vaja minna 0 kuni 3 keeramist.'},
            {t:'F2',say:'Keera esikülge kaks korda',why:'Serv kukub alla oma kohale. Kui serv on mõnel teisel küljel, pööra enne kogu kuubikut nii, et see külg oleks sinu poole.'}]},
-  B:{title:'Valge vaatab külje poole',setup:"D' L' D F U'",mark:'0,-1,1',view:'above',end:'below',kind:'place',memo:'Pealmine värv oma keskosa kohale. Siis: esikülg vastupäeva, alumine vasakule, vasak alla, alumine tagasi.',
-    intro:'Valge kleebis vaatab külje poole, nii et serva teine värv on <b>üleval</b>. Seda juhtumit lahendad nelja pöördega.',
-    moves:[{t:'U',say:'Keera pealmist kihti, kuni pealmine värv on sama mis selle all olev keskosa',why:'Siin läheb roheline rohelise keskosa kohale. Siis pööra kogu kuubikut nii, et see külg oleks sinu poole.'},
-           {t:"F'",say:'Keera esikülge vastupäeva',why:'Serv liigub vasakule küljele.'},
-           {t:"D'",say:'Keera alumist kihti vasakule',why:'Nii teed serva jaoks all koha valmis.'},
-           {t:'L',say:'Keera vasakut külge alla',why:'Serv läheb alla oma kohale.'},
-           {t:'D',say:'Keera alumist kihti paremale',why:'Alumine kiht tuleb tagasi ja serv on õiges kohas.'}]},
+  B:{title:'Valge vaatab külje poole',setup:"R' F' R U",mark:'0,-1,1',view:'above',end:'below',kind:'place',memo:'Pealmise värvi keskosa sinu poole, serv üles paremale. Siis: parem alla, esikülg päripäeva, parem üles.',
+    intro:'Valge kleebis vaatab külje poole, nii et serva teine värv on <b>üleval</b>. Kõigepealt sätid serva paika, siis lahendad selle kolme pöördega.',
+    moves:[{t:"U'",say:'Keera pealmist kihti, kuni serv on üleval paremal',why:'Enne pööra kogu kuubikut nii, et serva pealmise värviga sama värvi keskosa oleks sinu poole. Siin on see roheline. Valge vaatab nüüd paremale.'},
+           {t:"R'",say:'Keera paremat külge alla',why:'Serv tuleb ette, paremale küljele.'},
+           {t:'F',say:'Keera esikülge päripäeva',why:'Serv läheb alla oma kohale.'},
+           {t:'R',say:'Keera paremat külge üles',why:'Parem külg tuleb tagasi. Valge serv, mis seal all oli, tuleb ka oma kohale tagasi.'}]},
   M:{title:'Serv on keskmises kihis',setup:'R',mark:'1,-1,0',view:'above',end:'above',kind:'up',memo:'Serv ette paremale. Parem üles, pealmine vasakule, parem tagasi alla.',
     intro:'Kõigepealt tood serva üles. Pealmisest kihist oskad seda juba alla panna.',
     hold:'Pööra kogu kuubikut nii, et see serv oleks <b>sinu ees paremal</b>. Valge keskosa jääb ikka alla!',
@@ -492,7 +491,7 @@ SC.case=(k)=>{const C=CASES[k];
         $('#re',A)&&($('#re',A).onclick=()=>{i=0;v.reset();show();});
         return;}
       v.arrow=null;
-      T.innerHTML=`<h2>Kas tegid kaasa?</h2><p>Kui ei, tee need pöörded nüüd oma kuubikuga:</p><ol class="recap">${C.moves.map(m=>`<li>${m.t==='U'&&C.kind==='place'?'Keera pealmist kihti, kuni värv sobib':m.say}</li>`).join('')}</ol>`;
+      T.innerHTML=`<h2>Kas tegid kaasa?</h2><p>Kui ei, tee need pöörded nüüd oma kuubikuga:</p><ol class="recap">${C.moves.map(m=>`<li>${m.t[0]==='U'&&C.kind==='place'?(k==='B'?'Keera pealmist kihti, kuni serv on üleval paremal':'Keera pealmist kihti, kuni värv sobib'):m.say}</li>`).join('')}</ol>`;
       A.innerHTML=`<button class="btn" id="did">Tegin ära</button><button class="btn sec" id="again">Näita uuesti</button>`;
       $('#did',A).onclick=()=>go('check',{k}); $('#again',A).onclick=()=>{i=0;phase=C.hold?'hold':'play';v.reset();show();};
     };
