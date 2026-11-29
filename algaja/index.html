@@ -78,6 +78,15 @@ p{margin:0 0 8px}
 .memo small{display:block;font-size:14px;font-weight:800;color:var(--muted)}
 .tag.ok{background:var(--ok);border-color:var(--ok);color:#fff}
 .opt .tag{margin-top:6px}
+.findhead{display:flex;align-items:center;gap:10px;margin-top:4px}
+.ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.rung i{display:block;height:8px;border-radius:4px;background:var(--edge)}
+.rung.past i{background:color-mix(in srgb,var(--pri) 30%,var(--edge))}
+.rung.now i{background:var(--pri)}
+.rung span{display:block;font-size:13px;font-weight:800;color:var(--muted);margin-top:3px}
+.rung.now span{color:var(--pri)}
+.rung.solo span::after{content:" ✓";color:var(--ok)}
+.ends{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--muted);margin-top:-2px}
 .tag{display:inline-block;font-weight:800;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--card);border:1px solid var(--edge);color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:2px solid var(--edge);background:var(--bg);border-radius:999px;padding:8px 14px;font-weight:800;min-height:44px}
@@ -335,7 +344,7 @@ const tried=k=>know(k).done+know(k).solo>0;
 function pick(k){ if(!tried(k)) go('case',k); else if(S.practice) go('solo',k); else go('ask',k); }
 const badge=(...ks)=>ks.every(k=>know(k).solo>0)?'<span class="tag ok">Oskad ise</span>':ks.some(tried)?'<span class="tag">Tehtud</span>':'';
 const where1=()=>S.practice?'Samm 1 · Harjutus':S1;
-function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2200);}
+function toast(msg){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2200);}
 
 /* ===================== Screens ===================== */
 const INTRO=['i-hello','i-centers','i-pieces','i-quiz','i-hold','i-turn'];
@@ -426,8 +435,27 @@ SC['s1-how']=()=>({where:where1(),help:true,html:`<section class="screen">${fig(
   <div class="act"><button class="btn" id="n">Otsin esimese serva</button></div></section>`,
   mount(r){mainView(r,{focus:'cross',setup:"F2 U'",mark:'0,-1,1'});$('#n',r).onclick=()=>go('s1-find');}});
 
-SC['s1-find']=()=>({where:where1(),help:true,html:`<section class="screen">
-  <div class="txt" style="margin-top:6px">${dots(S.count)}<h1 style="margin-top:12px">Leia valge serv, mis pole veel paigas</h1><p>See on tükk, millel on valge ja üks teine värv. Kus see on?</p></div>
+// Looking for the next edge: one question at a time, from the easiest place to the hardest.
+const LEVELS=[
+  {k:'A',q:'Kas mõni valge serv on üleval nii, et valge vaatab üles?',hint:'Vaata kuubiku pealmist külge. Otsi valget kleebist kollase keskosa kõrval.'},
+  {k:'B',q:'Kas mõni valge serv on üleval nii, et valge vaatab külje poole?',hint:'Vaata pealmist kihti külgedelt. Valge on küljel, teine värv üleval.'},
+  {k:'M',q:'Kas mõni valge serv on keskmises kihis?',hint:'Vaata kahe külje vahele, keskmisse ritta. Pööra kuubikut, et näeksid kõiki nelja kohta.'},
+  {k:'D',q:'Kas mõni valge serv on all valesti?',hint:'Kalluta kuubikut ja vaata alt. Valge vaatab külje poole või teine värv ei sobi keskosaga.'}];
+const ladder=lvl=>`<div class="ladder" role="img" aria-label="Tase ${lvl+1} 4-st">${LEVELS.map((L,i)=>`<div class="rung${i===lvl?' now':''}${i<lvl?' past':''}${know(L.k).solo?' solo':''}"><i></i><span>${i+1}</span></div>`).join('')}</div><div class="ends"><span>lihtne</span><span>raskem</span></div>`;
+SC['s1-find']=(lvl=0)=>{const L=LEVELS[lvl],C=CASES[L.k];
+  return {where:where1(),help:true,html:`<section class="screen">
+  <div class="findhead">${dots(S.count)}<span class="small">${S.count} / 4 serva paigas</span></div>
+  ${fig('')}
+  <div class="txt">${ladder(lvl)}<p class="small" style="margin:10px 0 2px">${lvl===0?'Otsi alati kõigepealt kõige lihtsamat.':'Lihtsamat ei leidnud? Pole hullu, vaata järgmist.'}</p><h2>${L.q}</h2><p>${L.hint}</p></div>
+  <div class="act"><div class="row"><button class="btn sec" id="no">Ei ole</button><button class="btn" id="yes">Jah, leidsin</button></div>
+  <button class="link" id="list">Näita kõiki kohti korraga</button></div></section>`,
+  mount(r){mainView(r,{focus:'cross',setup:C.setup,mark:C.mark,view:C.view});
+    $('#yes',r).onclick=()=>pick(L.k);
+    $('#no',r).onclick=()=>{ if(lvl<3) go('s1-find',lvl+1); else {go('s1-final');toast('Siis on kõik neli all. Kontrollime!');} };
+    $('#list',r).onclick=()=>go('s1-list');}};};
+
+SC['s1-list']=()=>({where:where1(),help:true,html:`<section class="screen">
+  <div class="txt" style="margin-top:6px">${dots(S.count)}<h1 style="margin-top:12px">Kus valge serv on?</h1><p>Kui leidsid mitu, vali kõige ülemine. Need on lihtsamast raskemani.</p></div>
   <div class="opts">
     <button class="opt" data-g="s1-top">${th("F2 U'",'above','0,-1,1')}<div><b>Pealmises kihis</b><span>kollase ümber, üleval</span>${badge('A','B')}</div></button>
     <button class="opt" data-g="M">${th('R','above','1,-1,0')}<div><b>Keskmises kihis</b><span>kahe külje vahel</span>${badge('M')}</div></button>
@@ -500,7 +528,7 @@ SC.learned=(k)=>{const C=CASES[k];return {where:where1(),help:true,html:`<sectio
     $('#n',r).onclick=()=>afterYes(k,'Super!');}};};
 
 SC.ask=(k)=>{const C=CASES[k];return {where:where1(),help:true,html:`<section class="screen">${fig('')}
-  <div class="txt"><h1>Oskad seda juba ise?</h1><p><b>${C.title}.</b> Seda juhtumit oled juba teinud. Proovi enne ise, siis jääb see paremini meelde.</p></div>
+  <div class="txt"><span class="tag">Tase ${LEVELS.findIndex(L=>L.k===k)+1} / 4</span><h1 style="margin-top:8px">Oskad seda juba ise?</h1><p><b>${C.title}.</b> Seda juhtumit oled juba teinud. Proovi enne ise, siis jääb see paremini meelde.</p></div>
   <div class="act"><button class="btn" id="self">Proovin ise</button><button class="btn sec" id="show">Näita veel kord</button></div></section>`,
   mount(r){mainView(r,{focus:'cross',setup:C.setup,mark:C.mark,view:C.view});
     $('#self',r).onclick=()=>go('solo',k); $('#show',r).onclick=()=>go('case',k);}};};
