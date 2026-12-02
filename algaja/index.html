@@ -146,7 +146,7 @@ const DIM='#878d99';
 const AX={x:0,y:1,z:2};
 // face: axis, layer, sign of a clockwise quarter turn (as seen looking at that face)
 const MV={U:['y',1,-1],D:['y',-1,1],R:['x',1,-1],L:['x',-1,1],F:['z',1,-1],B:['z',-1,1],y:['y',null,-1]};
-const parse=t=>{const [ax,layer,dir]=MV[t[0]];const q=t[1]==="'"?-1:t[1]==='2'?2:1;return {t,ax,layer,q:dir*q};};
+const parse=t=>{const [ax,layer,dir]=MV[t[0]];const q=(t.includes('2')?2:1)*(t.endsWith("'")?-1:1);return {t,ax,layer,q:dir*q};};
 const seq=s=>s?s.trim().split(/\s+/):[];
 function rotv(v,ax,a){const c=Math.cos(a),s=Math.sin(a),[x,y,z]=v;
   if(ax==='x')return [x,y*c-z*s,y*s+z*c]; if(ax==='y')return [x*c+z*s,y,-x*s+z*c]; return [x*c-y*s,x*s+y*c,z];}
@@ -265,7 +265,7 @@ class View{
   drawArrow(t,vt,P,s,now){
     const g=this.g,f=t[0],prime=t.includes("'"),two=t.includes('2'),Z=1.58;let pts=[];
     const line=(a,b)=>{for(let i=0;i<=16;i++){const k=i/16;pts.push(a.map((v,j)=>v+(b[j]-v)*k));}};
-    if(f==='U') line([1.25,1,Z],[-1.25,1,Z]); else if(f==='D') line([-1.25,-1,Z],[1.25,-1,Z]);
+    if(f==='U') line([1.25,1,Z],[-1.25,1,Z]); else if(f==='y') line([1.35,0,Z],[-1.35,0,Z]); else if(f==='D') line([-1.25,-1,Z],[1.25,-1,Z]);
     else if(f==='R') line([1,-1.25,Z],[1,1.25,Z]); else if(f==='L') line([-1,1.25,Z],[-1,-1.25,Z]);
     else if(f==='F'){for(let i=0;i<=40;i++){const a=Math.PI*0.62-i/40*Math.PI*1.55;pts.push([Math.cos(a)*1.02,Math.sin(a)*1.02,Z]);}}
     if(prime) pts.reverse();
@@ -278,6 +278,8 @@ class View{
     const head=[[x2+Math.cos(a)*L*0.55,y2+Math.sin(a)*L*0.55],[x2+Math.cos(a+2.3)*L,y2+Math.sin(a+2.3)*L],[x2+Math.cos(a-2.3)*L,y2+Math.sin(a-2.3)*L]];
     g.beginPath();head.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();
     g.lineWidth=s*0.1;g.strokeStyle='rgba(10,12,18,.85)';g.stroke();g.fillStyle='#fff';g.fill();
+    if(f==='y'){const [bx,by]=q[q.length>>1];g.font=`800 ${Math.round(s*0.3)}px Nunito,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';
+      g.lineWidth=s*0.1;g.strokeStyle='rgba(10,12,18,.9)';g.strokeText('kogu kuubik',bx,by+s*0.66);g.fillStyle='#fff';g.fillText('kogu kuubik',bx,by+s*0.66);}
     if(two){const [bx,by]=q[0];g.font=`800 ${Math.round(s*0.42)}px Nunito,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';
       g.lineWidth=s*0.12;g.strokeStyle='rgba(10,12,18,.9)';g.strokeText('2×',bx,by-s*0.42);g.fillStyle='#fff';g.fillText('2×',bx,by-s*0.42);}
     g.restore();
@@ -296,9 +298,10 @@ const CASES={
     intro:'See on kõige lihtsam juhtum. Vaata serva <b>teist värvi</b>, mitte valget. See ütleb, kuhu serv käib.',
     moves:[{t:'U',say:'Keera pealmist kihti, kuni teine värv on sama värvi keskosa kohal',why:'Siin läheb roheline rohelise kohale. Sinu kuubikul võib selleks vaja minna 0 kuni 3 keeramist.'},
            {t:'F2',say:'Keera esikülge kaks korda',why:'Serv kukub alla oma kohale. Kui serv on mõnel teisel küljel, pööra enne kogu kuubikut nii, et see külg oleks sinu poole.'}]},
-  B:{title:'Valge vaatab külje poole',setup:"R' F' R U",mark:'0,-1,1',view:'above',end:'below',kind:'place',memo:'Pealmise värvi keskosa sinu poole, serv üles paremale. Siis: parem alla, esikülg päripäeva, parem üles.',
+  B:{title:'Valge vaatab külje poole',setup:"R' F' R U2 y'",mark:'0,-1,1',view:'above',end:'below',kind:'place',memo:'Võta pealmine värv enda ette ja too tükk paremale. Siis: parem alla, esikülg päripäeva, parem üles.',
     intro:'Valge kleebis vaatab külje poole, nii et serva teine värv on <b>üleval</b>. Kõigepealt sätid serva paika, siis lahendad selle kolme pöördega.',
-    moves:[{t:"U'",say:'Keera pealmist kihti, kuni serv on üleval paremal',why:'Enne pööra kogu kuubikut nii, et serva pealmise värviga sama värvi keskosa oleks sinu poole. Siin on see roheline. Valge vaatab nüüd paremale.'},
+    moves:[{t:'y',say:'Võta serva pealmine värv enda ette',why:'Siin on serva pealmine värv roheline. Pööra kogu kuubikut nii, et roheline keskosa oleks sinu poole. Valge jääb ikka alla!'},
+           {t:"U2'",say:'Too tükk paremale',why:'Keera pealmist kihti, kuni tükk on üleval paremal. Siin läheb vaja kaks keeramist paremale, sinu kuubikul võib vaja minna rohkem või vähem. Valge vaatab nüüd paremale.'},
            {t:"R'",say:'Keera paremat külge alla',why:'Serv tuleb ette, paremale küljele.'},
            {t:'F',say:'Keera esikülge päripäeva',why:'Serv läheb alla oma kohale.'},
            {t:'R',say:'Keera paremat külge üles',why:'Parem külg tuleb tagasi. Valge serv, mis seal all oli, tuleb ka oma kohale tagasi.'}]},
@@ -491,7 +494,7 @@ SC.case=(k)=>{const C=CASES[k];
         $('#re',A)&&($('#re',A).onclick=()=>{i=0;v.reset();show();});
         return;}
       v.arrow=null;
-      T.innerHTML=`<h2>Kas tegid kaasa?</h2><p>Kui ei, tee need pöörded nüüd oma kuubikuga:</p><ol class="recap">${C.moves.map(m=>`<li>${m.t[0]==='U'&&C.kind==='place'?(k==='B'?'Keera pealmist kihti, kuni serv on üleval paremal':'Keera pealmist kihti, kuni värv sobib'):m.say}</li>`).join('')}</ol>`;
+      T.innerHTML=`<h2>Kas tegid kaasa?</h2><p>Kui ei, tee need pöörded nüüd oma kuubikuga:</p><ol class="recap">${C.moves.map(m=>`<li>${m.t[0]==='U'&&C.kind==='place'?(k==='B'?'Too tükk paremale':'Keera pealmist kihti, kuni värv sobib'):m.say}</li>`).join('')}</ol>`;
       A.innerHTML=`<button class="btn" id="did">Tegin ära</button><button class="btn sec" id="again">Näita uuesti</button>`;
       $('#did',A).onclick=()=>go('check',{k}); $('#again',A).onclick=()=>{i=0;phase=C.hold?'hold':'play';v.reset();show();};
     };
