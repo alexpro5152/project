@@ -102,6 +102,8 @@ p{margin:0 0 8px}
 .move .n{flex:none;width:40px;height:40px;border-radius:12px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:18px}
 .recap{margin:0;padding:0;list-style:none;display:grid;gap:6px;counter-reset:r}
 .recap li{counter-increment:r;display:flex;gap:10px;align-items:center;font-weight:700}
+.recap.brh li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ink);border:0}
+.recap.brh li{align-items:flex-start;font-weight:600}
 .recap li::before{content:counter(r);flex:none;width:28px;height:28px;border-radius:9px;background:var(--card);border:1px solid var(--edge);display:grid;place-items:center;font-size:14px}
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 .steps li{display:flex;align-items:center;gap:12px;padding:3px 4px;font-weight:700;font-size:16px}
@@ -170,7 +172,7 @@ const FOCUS={
   none:()=>false };
 window.CubeEngine={newCube,applyMove,build,FACES};   // for tests
 
-const VIEWS={above:[-0.62,0.5],below:[-0.62,-0.52],front:[-0.5,0.32]};
+const VIEWS={above:[-0.62,0.5],left:[0.62,0.5],below:[-0.62,-0.52],front:[-0.5,0.32]};
 const LIGHT=(()=>{const v=[-0.3,0.5,0.81],n=Math.hypot(...v);return v.map(x=>x/n);})();
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const shade=(h,k)=>{const [r,g,b]=hex(h);return `rgb(${Math.min(255,r*k)|0},${Math.min(255,g*k)|0},${Math.min(255,b*k)|0})`;};
@@ -298,13 +300,15 @@ const CASES={
     intro:'See on kõige lihtsam juhtum. Vaata serva <b>teist värvi</b>, mitte valget. See ütleb, kuhu serv käib.',
     moves:[{t:'U',say:'Keera pealmist kihti, kuni teine värv on sama värvi keskosa kohal',why:'Siin läheb roheline rohelise kohale. Sinu kuubikul võib selleks vaja minna 0 kuni 3 keeramist.'},
            {t:'F2',say:'Keera esikülge kaks korda',why:'Serv kukub alla oma kohale. Kui serv on mõnel teisel küljel, pööra enne kogu kuubikut nii, et see külg oleks sinu poole.'}]},
-  B:{title:'Valge vaatab külje poole',setup:"R' F' R U2 y'",mark:'0,-1,1',view:'above',end:'below',kind:'place',memo:'Võta pealmine värv enda ette ja too tükk paremale. Siis: parem alla, esikülg päripäeva, parem üles.',
-    intro:'Valge kleebis vaatab külje poole, nii et serva teine värv on <b>üleval</b>. Kõigepealt sätid serva paika, siis lahendad selle kolme pöördega.',
-    moves:[{t:'y',say:'Võta serva pealmine värv enda ette',why:'Siin on serva pealmine värv roheline. Pööra kogu kuubikut nii, et roheline keskosa oleks sinu poole. Valge jääb ikka alla!'},
-           {t:"U2'",say:'Too tükk paremale',why:'Keera pealmist kihti, kuni tükk on üleval paremal. Siin läheb vaja kaks keeramist paremale, sinu kuubikul võib vaja minna rohkem või vähem. Valge vaatab nüüd paremale.'},
-           {t:"R'",say:'Keera paremat külge alla',why:'Serv tuleb ette, paremale küljele. Kui paremal all oli juba valge serv paigas, läheb see korraks ära. Pole hullu, viimane pööre toob selle tagasi.'},
-           {t:'F',say:'Keera esikülge päripäeva',why:'Serv läheb alla oma kohale.'},
-           {t:'R',say:'Keera paremat külge üles',why:'Miks? Paremal all oli juba üks valge serv paigas. Kui keerasid paremat külge alla, läks see alt ära, taha üles. Parem külg üles toob selle oma kohale tagasi.'}]},
+  B:{title:'Valge vaatab külje poole',setup:"L F L' y'",mark:'0,-1,1',view:'above',end:'below',kind:'place',
+    memo:'Võta pealmine värv enda ette. Tükk paremal: parem alla, esikülg päripäeva, parem üles. Tükk vasakul: sama vasakult, vasak alla, esikülg vastupäeva, vasak üles.',
+    intro:'Valge kleebis vaatab külje poole, nii et serva teine värv on <b>üleval</b>. Kõigepealt võtad selle värvi enda ette, siis paned tüki kolme pöördega alla.',
+    moves:[{t:'y',say:'Võta serva pealmine värv enda ette',why:'Siin on serva pealmine värv roheline. Pööra kogu kuubikut nii, et roheline keskosa oleks sinu poole. Valge jääb ikka alla!'}],
+    ask:'Kus tükk nüüd on?',
+    branch:[
+      {id:'R',label:'Paremal',sub:'valge vaatab paremale',short:'parem alla, esikülg päripäeva, parem üles',view:'above',start:"R' F' R",moves:[{t:"R'",say:'Keera paremat külge alla',why:'Serv tuleb ette, paremale küljele. Kui paremal all oli juba valge serv paigas, läheb see korraks ära. Pole hullu, viimane pööre toob selle tagasi.'},{t:"F",say:'Keera esikülge päripäeva',why:'Serv läheb alla oma kohale.'},{t:"R",say:'Keera paremat külge üles',why:'Miks? Paremal all oli juba üks valge serv paigas. Kui keerasid paremat külge alla, läks see alt ära, taha üles. Parem külg üles toob selle oma kohale tagasi.'}]},
+      {id:'L',label:'Vasakul',sub:'valge vaatab vasakule',short:'sama vasakult: vasak alla, esikülg vastupäeva, vasak üles',view:'left',start:null,moves:[{t:"L",say:'Keera vasakut külge alla',why:'Sama nipp nagu paremal, ainult vasakult. Serv tuleb ette, vasakule küljele. Kui vasakul all oli juba valge serv paigas, läheb see korraks ära. Viimane pööre toob selle tagasi.'},{t:"F'",say:'Keera esikülge vastupäeva',why:'Serv läheb alla oma kohale.'},{t:"L'",say:'Keera vasakut külge üles',why:'Miks? Vasakul all oli juba üks valge serv paigas. Kui keerasid vasakut külge alla, läks see alt ära, taha üles. Vasak külg üles toob selle oma kohale tagasi.'}]},
+      {id:'O',label:'Ees või taga',sub:'too see enne kõrvale',short:'keera pealmist kihti, kuni tükk on kõrval, siis selle poole nipp',view:'above',start:"R' F' R U'",moves:[{t:'U',say:'Keera pealmist kihti, kuni tükk on kõrval',why:'Siin on tükk taga. Üks keeramine ja see on paremal. Kui see jõuab hoopis vasakule, tee vasaku poole nipp.'},{t:"R'",say:'Keera paremat külge alla',why:'Serv tuleb ette, paremale küljele. Kui paremal all oli juba valge serv paigas, läheb see korraks ära. Pole hullu, viimane pööre toob selle tagasi.'},{t:"F",say:'Keera esikülge päripäeva',why:'Serv läheb alla oma kohale.'},{t:"R",say:'Keera paremat külge üles',why:'Miks? Paremal all oli juba üks valge serv paigas. Kui keerasid paremat külge alla, läks see alt ära, taha üles. Parem külg üles toob selle oma kohale tagasi.'}]}]},
   M:{title:'Serv on keskmises kihis',setup:'R',mark:'1,-1,0',view:'above',end:'above',kind:'up',memo:'Serv ette paremale. Parem üles, pealmine vasakule, parem tagasi alla.',
     intro:'Kõigepealt tood serva üles. Pealmisest kihist oskad seda juba alla panna.',
     hold:'Pööra kogu kuubikut nii, et see serv oleks <b>sinu ees paremal</b>. Valge keskosa jääb ikka alla!',
@@ -317,6 +321,9 @@ const CASES={
     moves:[{t:'F2',say:'Keera esikülge kaks korda',why:'Serv tuleb üles. Pealmisest kihist oskad seda juba õigesti alla panna.'}]}
 };
 window.CASES=CASES;
+const startOf=(C,b)=>b.start??(C.setup+' '+C.moves.map(m=>m.t).join(' '));
+const brOf=(C,id)=>C.branch&&(C.branch.find(b=>b.id===id)||C.branch[0]);
+const endOf=(C,id)=>{const b=brOf(C,id);return b?startOf(C,b)+' '+b.moves.map(m=>m.t).join(' '):C.setup+' '+C.moves.map(m=>m.t).join(' ');};
 const STEPS=['Tutvus kuubikuga','Valge rist','Valged nurgad','Keskmine kiht','Kollane rist','Kollased servad','Kollased nurgad paika','Nurgad õigetpidi'];
 
 /* ===================== App state ===================== */
@@ -479,29 +486,37 @@ SC.case=(k)=>{const C=CASES[k];
   return {where:where1(),help:true,html:`<section class="screen">${fig('')}<div class="txt" id="t"></div><div class="act" id="a"></div></section>`,
   mount(r){
     const v=mainView(r,{focus:'cross',setup:C.setup,mark:C.mark,view:C.view}); v.slow=S.slow;
-    const T=$('#t',r),A=$('#a',r); let i=0,busy=false,phase=C.hold?'hold':'play';
+    const T=$('#t',r),A=$('#a',r); let i=0,busy=false,phase=C.hold?'hold':'play',br=null,ms=C.moves.slice();
+    const restart=()=>{i=0;br=null;ms=C.moves.slice();phase=C.hold?'hold':'play';v.reset();v.setView(C.view);show();};
     const show=()=>{
       if(phase==='hold'){v.arrow=null;
         T.innerHTML=`<h2>${C.title}</h2><p>${C.intro}</p><p>${C.hold}</p>`;
         A.innerHTML=`<button class="btn" id="ok">Hoian nii</button>`; $('#ok',A).onclick=()=>{phase='play';show();}; return;}
-      if(phase==='play'){const m=C.moves[i]; v.arrow=m.t;
+      if(phase==='branch'){v.arrow=null;
+        T.innerHTML=`<h2>${C.ask}</h2><p>Vaata oma kuubikul, kuhu tükk jäi.</p>`;
+        A.innerHTML=`<div class="opts">${C.branch.map(b=>`<button class="opt" data-b="${b.id}">${th(startOf(C,b),b.view,C.mark)}<div><b>${b.label}</b><span>${b.sub}</span></div></button>`).join('')}</div>
+          <button class="link" id="re">Algusest</button>`;
+        thumbs(A); $('#re',A).onclick=restart;
+        A.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{br=brOf(C,o.dataset.b); if(br.start!==null) v.reset(br.start); v.setView(br.view); ms=C.moves.concat(br.moves); phase='play'; show();});
+        return;}
+      if(phase==='play'){const m=ms[i]; v.arrow=m.t;
         T.innerHTML=`${i===0&&!C.hold?`<p class="small" style="margin:0 0 6px"><b>${C.title}.</b> ${C.intro.replace(/<[^>]+>/g,'')}</p>`:''}
           <div class="move"><span class="n">${i+1}</span><div><h2>${m.say}</h2><p>${m.why}</p></div></div>
-          <div class="dots" style="margin-top:4px">${C.moves.map((_,j)=>`<i class="${j<i?'on':j===i?'now':''}"></i>`).join('')}</div>`;
+          <div class="dots" style="margin-top:4px">${ms.map((_,j)=>`<i class="${j<i?'on':j===i?'now':''}"></i>`).join('')}</div>`;
         A.innerHTML=`<button class="btn" id="play">Näita pööret</button><div class="row"><button class="btn sec" id="slow">${v.slow?'Tavakiirusel':'Aeglasemalt'}</button>${i>0?'<button class="btn sec" id="re">Algusest</button>':''}</div>`;
-        $('#play',A).onclick=async()=>{ if(busy) return; busy=true; v.goHome(); $('#play',A).disabled=true; await v.animate(m.t); busy=false; i++; if(i>=C.moves.length){phase='done';} show(); };
+        $('#play',A).onclick=async()=>{ if(busy) return; busy=true; v.goHome(); $('#play',A).disabled=true; await v.animate(m.t); busy=false; i++; if(i>=ms.length){phase=C.branch&&!br?'branch':'done';} show(); };
         $('#slow',A).onclick=()=>{v.slow=S.slow=!S.slow;save();show();};
-        $('#re',A)&&($('#re',A).onclick=()=>{i=0;v.reset();show();});
+        $('#re',A)&&($('#re',A).onclick=restart);
         return;}
       v.arrow=null;
-      T.innerHTML=`<h2>Kas tegid kaasa?</h2><p>Kui ei, tee need pöörded nüüd oma kuubikuga:</p><ol class="recap">${C.moves.map(m=>`<li>${m.t[0]==='U'&&C.kind==='place'?(k==='B'?'Too tükk paremale':'Keera pealmist kihti, kuni värv sobib'):m.say}</li>`).join('')}</ol>`;
+      T.innerHTML=`<h2>Kas tegid kaasa?</h2><p>Kui ei, tee need pöörded nüüd oma kuubikuga:</p><ol class="recap">${ms.map(m=>`<li>${k==='A'&&m.t==='U'?'Keera pealmist kihti, kuni värv sobib':m.say}</li>`).join('')}</ol>`;
       A.innerHTML=`<button class="btn" id="did">Tegin ära</button><button class="btn sec" id="again">Näita uuesti</button>`;
-      $('#did',A).onclick=()=>go('check',{k}); $('#again',A).onclick=()=>{i=0;phase=C.hold?'hold':'play';v.reset();show();};
+      $('#did',A).onclick=()=>go('check',{k,br:br&&br.id}); $('#again',A).onclick=restart;
     };
     show();}};
 };
 
-SC.check=(a)=>{const k=a.k,C=CASES[k],place=C.kind==='place',end=C.setup+' '+C.moves.map(m=>m.t).join(' ');
+SC.check=(a)=>{const k=a.k,C=CASES[k],place=C.kind==='place',end=endOf(C,a.br);
   return {where:where1(),help:true,html:`<section class="screen">${fig(place?'Vaade altpoolt':'')}
   <div class="txt"><h1>${place?'Kas serv läks paika?':'Kas serv on nüüd üleval?'}</h1><p>${place?'Serv peab olema all, valge alla poole, ja selle teine värv sama mis külje keskosa.':'Serv peab olema pealmises kihis, kollase keskosa kõrval.'}</p></div>
   <div class="act"><div class="row"><button class="btn sec" id="no">Ei</button><button class="btn ok" id="yes">Jah</button></div></div></section>`,
@@ -510,7 +525,7 @@ SC.check=(a)=>{const k=a.k,C=CASES[k],place=C.kind==='place',end=C.setup+' '+C.m
       if(a.solo){n.solo++;S.hints+=a.hints;} else n.done++;
       if(place){S.count=Math.min(4,S.count+1);hist=hist.filter(h=>h.id==='home');}
       save();
-      if(first){go('learned',k);return;}
+      if(first){go('learned',{k,br:a.br});return;}
       const praise=a.solo?(a.hints?'Hästi! Järgmine kord proovi vähemate vihjetega.':'Tegid täitsa ise!'):'Super!';
       afterYes(k,praise); };
     $('#no',r).onclick=()=>go('retry',k);}};
@@ -522,11 +537,11 @@ function afterYes(k,praise){
   if(S.count>=4){go('s1-final');return;}
   go('s1-find'); toast(`${praise} ${S.count===3?'Veel üks serv.':`Veel ${4-S.count} serva.`}`);
 }
-SC.learned=(k)=>{const C=CASES[k];return {where:where1(),help:true,html:`<section class="screen">${fig('')}
+SC.learned=(a)=>{const k=a.k,C=CASES[k];return {where:where1(),help:true,html:`<section class="screen">${fig('')}
   <div class="txt"><h1>Uus nipp selge!</h1><p>Jäta see üks lause meelde:</p><div class="memo"><small>${C.title}</small>${C.memo}</div>
   <p class="small">Järgmine kord, kui see juhtum tuleb, küsin enne: kas oskad seda juba ise?</p></div>
   <div class="act"><button class="btn" id="n">Edasi</button></div></section>`,
-  mount(r){mainView(r,{focus:'cross',setup:C.setup+' '+C.moves.map(m=>m.t).join(' '),mark:C.mark,view:C.end});
+  mount(r){mainView(r,{focus:'cross',setup:endOf(C,a.br),mark:C.mark,view:C.end});
     $('#n',r).onclick=()=>afterYes(k,'Super!');}};};
 
 SC.ask=(k)=>{const C=CASES[k];return {where:where1(),help:true,html:`<section class="screen">${fig('')}
@@ -538,17 +553,19 @@ SC.ask=(k)=>{const C=CASES[k];return {where:where1(),help:true,html:`<section cl
 // trying alone: no animation; hints come one at a time (the memo first, then one turn per tap)
 SC.solo=(k)=>{const C=CASES[k];return {where:where1(),help:true,html:`<section class="screen">${fig('')}<div class="txt" id="t"></div><div class="act" id="a"></div></section>`,
   mount(r){const v=mainView(r,{focus:'cross',setup:C.setup,mark:C.mark,view:C.view}); v.slow=S.slow;
-    const T=$('#t',r),A=$('#a',r),max=C.moves.length+1; let h=0,ap=0,busy=false;
+    const T=$('#t',r),A=$('#a',r),nm=C.moves.length,max=nm+1+(C.branch?1:0); let h=0,ap=0,busy=false;
+    const brHint=C.branch?C.branch.map(b=>`<li><span><b>${b.label}:</b> ${b.short}</span></li>`).join(''):'';
     const show=()=>{
       T.innerHTML=`<h2>Sinu kord!</h2><p><b>${C.title}.</b> ${C.hold?C.hold.replace(/<[^>]+>/g,'')+' ':''}Tee see oma kuubikuga ise. Kui jääd kinni, võta vihje.</p>
         ${h>0?`<div class="memo"><small>Meelespea</small>${C.memo}</div>`:''}
-        ${h>1?`<ol class="recap">${C.moves.slice(0,h-1).map(m=>`<li>${m.say}</li>`).join('')}</ol>`:''}`;
+        ${h>1?`<ol class="recap">${C.moves.slice(0,h-1).map(m=>`<li>${m.say}</li>`).join('')}</ol>`:''}
+        ${C.branch&&h>nm+1?`<p style="margin:10px 0 4px"><b>${C.ask}</b></p><ul class="recap brh">${brHint}</ul>`:''}`;
       A.innerHTML=`<button class="btn" id="did">Tegin ära</button><div class="row"><button class="btn sec" id="hint"${h>=max?' disabled':''}>${h===0?'Vihje':h>=max?'Rohkem vihjeid pole':'Järgmine pööre'}</button></div>
         <button class="link" id="all">Näita kõike algusest</button>`;
       $('#did',A).onclick=()=>go('check',{k,solo:true,hints:h});
       $('#all',A).onclick=()=>go('case',k);
       $('#hint',A).onclick=async()=>{ if(busy||h>=max) return; busy=true; h++;
-        if(h>=2){ const j=h-2; v.goHome(); while(ap<j){ v.arrow=null; await v.animate(C.moves[ap].t); ap++; } v.arrow=C.moves[j].t; }
+        if(h>=2){ const j=h-2; v.goHome(); while(ap<Math.min(j,nm)){ v.arrow=null; await v.animate(C.moves[ap].t); ap++; } v.arrow=j<nm?C.moves[j].t:null; }
         busy=false; show(); };
     };
     show();}};};
