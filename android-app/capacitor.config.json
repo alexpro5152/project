@@ -1,0 +1,8 @@
+{
+  "appId": "com.cubealgorithms.app",
+  "appName": "Cube Algorithms",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}

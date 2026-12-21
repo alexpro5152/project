@@ -1,0 +1,6 @@
+{
+  "_note": "These are Google's TEST ids: they show test ads only. Before release put your own AdMob ids here, set testing to false and run npm run sync.",
+  "testing": true,
+  "appId": "ca-app-pub-3940256099942544~3347511713",
+  "bannerId": "ca-app-pub-3940256099942544/9214589741"
+}
