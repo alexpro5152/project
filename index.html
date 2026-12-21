@@ -269,10 +269,13 @@ const I18N_RAW = /*I18N-START*/{"et":"{\"Cube Algorithms\":\"Kuubiku algoritmid\
 const RTL = ['ar','ur','fa','ps','sd'];
 const I18N = {};
 const dictOf = l => I18N[l] || (I18N_RAW[l] ? (I18N[l]=JSON.parse(I18N_RAW[l])) : null);
-let LANG='en-GB'; try{ const l=localStorage.getItem('lang'); if(l==='en') LANG='en-GB'; else if(l==='en-US'||I18N_RAW[l]) LANG=l; }catch(e){}
+let LANG='en-US'; try{ const l=localStorage.getItem('lang'); if(l==='en') LANG='en-GB'; else if(l==='en-GB'||I18N_RAW[l]) LANG=l; }catch(e){}   // US English unless another language was picked
+// The English texts are written in British spelling; US English swaps the few words that differ.
+const US_SPELL = {colour:'color',colours:'colors',coloured:'colored',centre:'center',centres:'centers',grey:'gray',anticlockwise:'counterclockwise'};
+const usSpell = s => s.replace(/\b(colours?|coloured|centres?|grey|anticlockwise)\b/gi, w => { const u=US_SPELL[w.toLowerCase()]; return w[0]===w[0].toUpperCase() ? u[0].toUpperCase()+u.slice(1) : u; });
 function setDocLang(){ const h=document.documentElement; h.lang=LANG==='zh'?'zh-CN':LANG; h.dir=RTL.includes(LANG)?'rtl':'ltr'; }
 setDocLang();
-const tr = s => { const d=dictOf(LANG); return d && typeof s==='string' && Object.prototype.hasOwnProperty.call(d,s) ? d[s] : s; };
+const tr = s => { if(LANG==='en-US') return typeof s==='string' ? usSpell(s) : s; const d=dictOf(LANG); return d && typeof s==='string' && Object.prototype.hasOwnProperty.call(d,s) ? d[s] : s; };
 const fmt = (s,v) => tr(s).replace(/\{(\w+)\}/g,(_,k)=>v[k]);
 // translate the text inside each <span>…</span> of a legend
 const trSpans = html => html.replace(/<span>([\s\S]*?)<\/span>/g,(_,t)=>`<span>${tr(t)}</span>`);
